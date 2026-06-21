@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Maya — Fungsi Sosiologi sebagai Ilmu</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+  :root{
+    --navy:#1B2A4A;
+    --navy-deep:#10192e;
+    --clay:#D4654A;
+    --clay-dim:#b8533c;
+    --sage:#3A7568;
+    --gold:#E8B04B;
+    --paper:#F0E8D8;
+    --paper-soft:#e7ddc8;
+    --white:#FAFAF5;
+    --ink:#241c12;
+    --line: rgba(27,42,74,0.16);
+    --shadow: 0 8px 24px rgba(16,25,46,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+    font-family:'Inter',sans-serif;
+    background:var(--navy-deep);
+    color:var(--ink);
+  }
+  #stage{
+    width:100vw;height:100vh;
+    display:flex;flex-direction:column;
+    background:
+      radial-gradient(circle at 85% 10%, rgba(232,176,75,0.10), transparent 45%),
+      radial-gradient(circle at 5% 95%, rgba(58,117,104,0.14), transparent 45%),
+      var(--paper);
+    position:relative;
+  }
+
+  /* ===== HEADER ===== */
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 28px;
+    background:linear-gradient(180deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color:var(--white);
+    flex-shrink:0;
+    border-bottom:3px solid var(--clay);
+    position:relative;
+    z-index:5;
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand-mark{
+    width:38px;height:38px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold), var(--clay) 70%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:700;font-size:18px;color:var(--navy-deep);
+    box-shadow:0 0 0 3px rgba(250,250,245,0.15);
+    flex-shrink:0;
+  }
+  .brand h1{
+    font-family:'Fraunces',serif;font-weight:600;font-size:18px;margin:0;letter-spacing:0.2px;
+  }
+  .brand .eyebrow{
+    font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:1.5px;
+    text-transform:uppercase;color:var(--gold);margin-bottom:2px;display:block;
+  }
+  .head-right{display:flex;align-items:center;gap:10px;}
+  .level-badge{
+    font-family:'JetBrains Mono',monospace;font-size:11px;
+    border:1px solid rgba(250,250,245,0.35);padding:4px 10px;border-radius:20px;
+    color:var(--paper);letter-spacing:0.5px;
+  }
+  #soundToggle{
+    background:rgba(250,250,245,0.08);border:1px solid rgba(250,250,245,0.3);
+    color:var(--white);width:36px;height:36px;border-radius:50%;cursor:pointer;
+    font-size:15px;display:flex;align-items:center;justify-content:center;
+    transition:background .2s, transform .15s;
+  }
+  #soundToggle:hover{background:rgba(250,250,245,0.18); transform:scale(1.06);}
+  #soundToggle:active{transform:scale(0.94);}
+
+  /* ===== TABS ===== */
+  nav.tabs{
+    display:flex;gap:4px;padding:0 28px;
+    background:var(--navy-deep);
+    flex-shrink:0;
+    position:relative;
+    z-index:4;
+  }
+  nav.tabs button{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:13px;
+    background:transparent;border:none;color:rgba(250,250,245,0.55);
+    padding:11px 18px;cursor:pointer;position:relative;
+    transition:color .2s;
+    letter-spacing:0.2px;
+  }
+  nav.tabs button .num{
+    font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);
+    margin-right:6px;opacity:0.7;
+  }
+  nav.tabs button:hover{color:var(--paper);}
+  nav.tabs button.active{color:var(--white);}
+  nav.tabs button.active::after{
+    content:'';position:absolute;bottom:0;left:14px;right:14px;height:3px;
+    background:var(--clay);border-radius:3px 3px 0 0;
+  }
+
+  /* ===== MAIN PANELS ===== */
+  main{
+    flex:1;position:relative;overflow:hidden;
+  }
+  .panel{
+    position:absolute;inset:0;
+    padding:18px 32px 14px 32px;
+    display:none;
+    overflow:hidden;
+    animation:fadeIn .35s ease;
+  }
+  .panel.active{display:flex;flex-direction:column;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .panel-title{
+    font-family:'Fraunces',serif;font-weight:600;font-size:21px;color:var(--navy);
+    margin:0 0 3px 0;display:flex;align-items:center;gap:10px;
+  }
+  .panel-title .tag{
+    font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--navy);
+    color:var(--gold);padding:3px 9px;border-radius:4px;letter-spacing:1px;
+  }
+  .panel-sub{font-size:12.5px;color:#5a5346;margin:0 0 12px 0;max-width:900px;line-height:1.5;}
+
+  /* ===== SCROLL AREA WITHIN PANEL (rare cases) ===== */
+  .content-row{flex:1;display:flex;gap:18px;overflow:hidden;min-height:0;}
+
+  /* ===== CARD ===== */
+  .card{
+    background:var(--white);border:1px solid var(--line);border-radius:10px;
+    box-shadow:var(--shadow);padding:14px 16px;
+  }
+
+  /* =================== TEORI PANEL =================== */
+  #panel-teori .content-row{gap:16px;}
+  .teori-left{flex:1.15;display:flex;flex-direction:column;gap:10px;min-height:0;}
+  .teori-right{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;}
+
+  .def-card{
+    background:linear-gradient(135deg, var(--navy) 0%, var(--navy-deep) 100%);
+    color:var(--white);border-radius:10px;padding:14px 18px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .def-card::before{
+    content:'';position:absolute;right:-30px;top:-30px;width:140px;height:140px;
+    border-radius:50%;background:radial-gradient(circle, rgba(232,176,75,0.25), transparent 70%);
+  }
+  .def-card .label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:1.5px;text-transform:uppercase;}
+  .def-card p{font-family:'Fraunces',serif;font-size:14.5px;line-height:1.5;margin:6px 0 0 0;position:relative;z-index:1;}
+
+  .net-card{flex:1;display:flex;flex-direction:column;min-height:0;}
+  .net-card .label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sage);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+  #networkSvgWrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;}
+
+  .ciri-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;flex-shrink:0;}
+  .ciri-item{
+    background:var(--white);border:1px solid var(--line);border-radius:8px;
+    padding:10px 12px;display:flex;flex-direction:column;gap:4px;
+    border-left:4px solid var(--clay);
+  }
+  .ciri-item h4{margin:0;font-size:12.5px;font-family:'Inter',sans-serif;font-weight:700;color:var(--navy);display:flex;gap:6px;align-items:center;}
+  .ciri-item h4 .ic{font-size:14px;}
+  .ciri-item p{margin:0;font-size:11.2px;line-height:1.45;color:#534b3c;}
+
+  .founder-strip{
+    display:flex;gap:8px;flex-shrink:0;
+  }
+  .founder-strip .f-card{
+    flex:1;background:var(--white);border:1px solid var(--line);border-radius:8px;
+    padding:8px 10px;text-align:center;
+  }
+  .founder-strip .f-card .dot{
+    width:8px;height:8px;border-radius:50%;background:var(--gold);margin:0 auto 4px auto;
+  }
+  .founder-strip .f-card h5{margin:0;font-size:11px;font-family:'Fraunces',serif;font-weight:600;color:var(--navy);}
+  .founder-strip .f-card span{font-size:9.5px;color:#867c68;}
+  .scope-card{flex:1;display:flex;flex-direction:column;justify-content:center;}
+
+  /* =================== PROSEDUR PANEL =================== */
+  #panel-prosedur .content-row{flex-direction:column;gap:8px;}
+  .step-track{display:flex;gap:10px;flex:1;min-height:0;}
+  .step-card{
+    flex:1;background:var(--white);border:1px solid var(--line);border-radius:10px;
+    padding:13px 14px;display:flex;flex-direction:column;gap:10px;position:relative;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .step-card .step-no{
+    font-family:'Fraunces',serif;font-size:26px;font-weight:700;color:var(--paper-soft);
+    position:absolute;top:8px;right:12px;line-height:1;
+  }
+  .step-card .bg-ic{
+    position:absolute;bottom:-18px;right:-14px;font-size:110px;opacity:0.05;
+    line-height:1;pointer-events:none;
+  }
+  .step-card h4{margin:0;font-size:13px;color:var(--navy);font-family:'Inter',sans-serif;font-weight:700;}
+  .step-card .head-block{display:flex;flex-direction:column;gap:6px;position:relative;z-index:1;}
+  .step-card .icon-circ{
+    width:30px;height:30px;border-radius:50%;background:var(--sage);color:white;
+    display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:2px;
+  }
+  .step-card p{margin:0;font-size:11px;line-height:1.4;color:#534b3c;}
+  .step-card .fill{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1;}
+  .step-card .fill .mini-label{font-family:'JetBrains Mono',monospace;font-size:9px;color:#aba38e;letter-spacing:1px;text-transform:uppercase;}
+  .step-card .fill .mini-bar{height:5px;background:var(--paper-soft);border-radius:5px;overflow:hidden;margin-top:3px;}
+  .step-card .fill .mini-bar span{display:block;height:100%;background:var(--clay);border-radius:5px;}
+  .step-card .ex{
+    margin-top:auto;position:relative;z-index:1;
+    font-size:10px;background:var(--paper);border-radius:5px;padding:5px 7px;color:var(--clay-dim);
+    font-style:italic;border-left:3px solid var(--clay);
+  }
+  .arrow-link{
+    display:flex;align-items:center;color:var(--clay);font-size:18px;flex-shrink:0;
+  }
+
+  /* =================== SIMULASI PANEL =================== */
+  #panel-simulasi .content-row{gap:16px;}
+  .sim-left{flex:1.3;display:flex;flex-direction:column;gap:10px;min-height:0;}
+  .sim-right{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:hidden;}
+
+  .scenario-box{
+    background:var(--white);border:1px solid var(--line);border-radius:10px;
+    padding:13px 16px;box-shadow:var(--shadow);flex-shrink:0;
+  }
+  .scenario-box .label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--clay);letter-spacing:1.5px;text-transform:uppercase;}
+  .scenario-box p{margin:6px 0 0 0;font-size:13px;line-height:1.5;color:var(--ink);font-family:'Fraunces',serif;}
+
+  .func-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;flex:1;min-height:0;}
+  .func-btn{
+    background:var(--white);border:2px solid var(--line);border-radius:10px;
+    cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;
+    padding:10px 14px;gap:3px;transition:all .15s;text-align:left;
+    font-family:'Inter',sans-serif;
+  }
+  .func-btn .fb-title{font-weight:700;font-size:12.5px;color:var(--navy);}
+  .func-btn .fb-sub{font-size:10px;color:#867c68;}
+  .func-btn:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 6px 14px rgba(0,0,0,0.1);}
+  .func-btn:active{transform:translateY(0);}
+  .func-btn.correct{background:#e9f3ee;border-color:var(--sage);}
+  .func-btn.wrong{background:#fbe9e4;border-color:var(--clay);}
+  .func-btn.disabled{pointer-events:none;opacity:0.55;}
+
+  .feedback-bar{
+    min-height:34px;border-radius:8px;display:flex;align-items:center;padding:0 12px;
+    font-size:11.5px;font-weight:600;transition:all .2s;flex-shrink:0;
+  }
+  .feedback-bar.idle{background:var(--paper-soft);color:#867c68;}
+  .feedback-bar.ok{background:#e9f3ee;color:var(--sage);}
+  .feedback-bar.bad{background:#fbe9e4;color:var(--clay-dim);}
+
+  .score-card{
+    background:linear-gradient(135deg, var(--navy), var(--navy-deep));color:white;
+    border-radius:10px;padding:12px 14px;flex-shrink:0;
+  }
+  .score-card .label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:1.5px;}
+  .score-row{display:flex;align-items:baseline;gap:6px;margin-top:4px;}
+  .score-row .big{font-family:'Fraunces',serif;font-size:30px;font-weight:700;}
+  .score-row .of{font-size:13px;color:rgba(250,250,245,0.6);}
+  .progress-track{height:6px;background:rgba(250,250,245,0.15);border-radius:6px;margin-top:8px;overflow:hidden;}
+  .progress-fill{height:100%;background:var(--gold);width:0%;transition:width .4s ease;border-radius:6px;}
+
+  .legend-card{flex:1;background:var(--white);border:1px solid var(--line);border-radius:10px;padding:11px 13px;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-height:0;}
+  .legend-card .label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--sage);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:2px;}
+  .legend-item{display:flex;gap:8px;align-items:flex-start;font-size:10.5px;line-height:1.35;}
+  .legend-item .sw{width:9px;height:9px;border-radius:3px;margin-top:2px;flex-shrink:0;}
+  .legend-item b{color:var(--navy);}
+
+  /* =================== LKPD PANEL =================== */
+  #panel-lkpd .content-row{gap:16px;}
+  .lkpd-left{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;padding-right:6px;}
+  .lkpd-right{flex:1;display:flex;flex-direction:column;gap:10px;min-height:0;}
+
+  .lkpd-q{
+    background:var(--white);border:1px solid var(--line);border-radius:9px;padding:10px 13px;
+    flex-shrink:0;
+  }
+  .lkpd-q .qn{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--clay);}
+  .lkpd-q p.qtext{margin:4px 0 7px 0;font-size:11.8px;color:var(--ink);line-height:1.4;}
+  .lkpd-q textarea{
+    width:100%;border:1px solid var(--line);border-radius:6px;padding:7px 9px;
+    font-family:'Inter',sans-serif;font-size:11.5px;resize:none;height:42px;background:var(--paper);
+  }
+  .lkpd-q textarea:focus{outline:2px solid var(--gold);border-color:transparent;}
+
+  .identity-box{
+    background:var(--white);border:1px solid var(--line);border-radius:9px;padding:10px 13px;flex-shrink:0;
+    display:flex;gap:8px;
+  }
+  .identity-box input{
+    flex:1;border:1px solid var(--line);border-radius:6px;padding:6px 9px;font-size:11.5px;font-family:'Inter',sans-serif;background:var(--paper);
+  }
+  .identity-box input:focus{outline:2px solid var(--gold);border-color:transparent;}
+
+  .lkpd-summary{
+    background:linear-gradient(135deg, var(--sage), #2c5a50);color:white;border-radius:10px;
+    padding:14px;flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;
+  }
+  .lkpd-summary .label{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--gold);letter-spacing:1.5px;}
+  .lkpd-summary ul{margin:4px 0 0 0;padding-left:18px;font-size:11.5px;line-height:1.6;flex:1;overflow-y:auto;}
+  .lkpd-summary li{margin-bottom:4px;}
+
+  .submit-row{display:flex;gap:8px;flex-shrink:0;}
+
+  /* =================== PENGEMBANG PANEL =================== */
+  #panel-dev{align-items:center;justify-content:center;}
+  .dev-card{
+    max-width:680px;width:100%;background:var(--white);border-radius:14px;box-shadow:var(--shadow);
+    padding:26px 34px;text-align:center;border:1px solid var(--line);
+  }
+  .dev-card .ring{
+    width:64px;height:64px;border-radius:50%;margin:0 auto 12px auto;
+    background:radial-gradient(circle at 35% 30%, var(--gold), var(--clay) 75%);
+    display:flex;align-items:center;justify-content:center;font-size:26px;color:white;
+  }
+  .dev-card h3{font-family:'Fraunces',serif;font-size:19px;color:var(--navy);margin:0 0 4px 0;}
+  .dev-card .role{font-size:11.5px;color:var(--clay-dim);font-weight:600;margin-bottom:14px;}
+  .dev-meta{display:flex;justify-content:center;gap:22px;margin-top:14px;flex-wrap:wrap;}
+  .dev-meta div{font-size:10.5px;color:#867c68;}
+  .dev-meta div b{display:block;color:var(--navy);font-size:12.5px;font-family:'Fraunces',serif;}
+  .dev-card .note{font-size:11px;color:#867c68;margin-top:16px;line-height:1.6;border-top:1px dashed var(--line);padding-top:12px;}
+
+  /* ===== BUTTONS GLOBAL ===== */
+  .btn{
+    font-family:'Inter',sans-serif;font-weight:600;font-size:12px;border:none;border-radius:7px;
+    padding:9px 16px;cursor:pointer;transition:transform .12s, box-shadow .12s;
+    display:inline-flex;align-items:center;gap:6px;
+  }
+  .btn:active{transform:scale(0.96);}
+  .btn-primary{background:var(--clay);color:white;box-shadow:0 4px 10px rgba(212,101,74,0.35);}
+  .btn-primary:hover{background:var(--clay-dim);}
+  .btn-ghost{background:var(--white);color:var(--navy);border:1px solid var(--line);}
+  .btn-ghost:hover{background:var(--paper-soft);}
+  .btn-reset{
+    background:var(--navy);color:var(--paper);
+  }
+  .btn-reset:hover{background:var(--navy-deep);}
+
+  /* ===== FOOTER RESET BAR ===== */
+  .footbar{
+    flex-shrink:0;display:flex;justify-content:space-between;align-items:center;
+    padding:8px 28px;background:var(--navy-deep);border-top:1px solid rgba(250,250,245,0.08);
+  }
+  .footbar .hint{font-size:10.5px;color:rgba(250,250,245,0.45);font-family:'JetBrains Mono',monospace;}
+  .footbar .right-actions{display:flex;gap:8px;}
+
+  /* ===== TOAST ===== */
+  #toast{
+    position:fixed;top:64px;right:28px;background:var(--navy);color:white;
+    padding:10px 16px;border-radius:8px;font-size:12px;box-shadow:var(--shadow);
+    opacity:0;transform:translateY(-8px);transition:all .3s;pointer-events:none;z-index:50;
+    display:flex;align-items:center;gap:8px;max-width:300px;
+  }
+  #toast.show{opacity:1;transform:translateY(0);}
+  #toast .dotwarn{width:7px;height:7px;border-radius:50%;background:var(--gold);flex-shrink:0;}
+
+  /* scrollbar minimal */
+  ::-webkit-scrollbar{width:6px;}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:6px;}
+
+  /* Accessibility: visible keyboard focus */
+  button:focus-visible, input:focus-visible, textarea:focus-visible{
+    outline:2px solid var(--gold);outline-offset:2px;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+
+  /* SVG network */
+  .net-node{transition:r .2s, fill .2s;}
+  .net-node:hover{r:9;}
+  .net-link{stroke:var(--navy);stroke-opacity:0.25;}
+
+  @media (max-width: 900px){
+    .panel{padding:14px 16px;}
+  }
+</style>
+</head>
+<body>
+
+<div id="stage">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">S</div>
+      <div>
+        <span class="eyebrow">Lab Maya · Sosiologi SMA</span>
+        <h1>Fungsi Sosiologi sebagai Ilmu</h1>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="level-badge" id="levelBadge">Fase E · Kelas X</span>
+      <button id="soundToggle" title="Aktif/nonaktifkan suara">🔊</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab-btn active" data-tab="teori"><span class="num">01</span>Teori</button>
+    <button class="tab-btn" data-tab="prosedur"><span class="num">02</span>Prosedur</button>
+    <button class="tab-btn" data-tab="simulasi"><span class="num">03</span>Simulasi</button>
+    <button class="tab-btn" data-tab="lkpd"><span class="num">04</span>LKPD</button>
+    <button class="tab-btn" data-tab="dev"><span class="num">05</span>Pengembang</button>
+  </nav>
+
+  <main>
+
+    <!-- ================= TEORI ================= -->
+    <section class="panel active" id="panel-teori">
+      <h2 class="panel-title">Sosiologi sebagai Ilmu Pengetahuan <span class="tag">TEORI</span></h2>
+      <p class="panel-sub">Pelajari hakikat sosiologi, ciri-cirinya sebagai ilmu, serta empat fungsi utamanya dalam memahami dan menata kehidupan bermasyarakat.</p>
+
+      <div class="content-row">
+        <div class="teori-left">
+          <div class="def-card">
+            <span class="label">Definisi Inti</span>
+            <p>Sosiologi adalah ilmu yang mempelajari struktur sosial, proses sosial, dan perubahan-perubahan sosial, termasuk sebab dan akibatnya — mengkaji bagaimana individu saling berhubungan membentuk pola dan tatanan masyarakat.</p>
+          </div>
+
+          <div class="founder-strip">
+            <div class="f-card"><div class="dot"></div><h5>Auguste Comte</h5><span>Bapak Sosiologi (1838)</span></div>
+            <div class="f-card"><div class="dot"></div><h5>Herbert Spencer</h5><span>Evolusi Sosial</span></div>
+            <div class="f-card"><div class="dot"></div><h5>Emile Durkheim</h5><span>Fakta Sosial</span></div>
+          </div>
+
+          <div class="ciri-grid">
+            <div class="ciri-item"><h4><span class="ic">🧪</span>Empiris</h4><p>Berdasar observasi & akal sehat di lapangan, bukan sekadar spekulasi atau dugaan semata terhadap gejala sosial.</p></div>
+            <div class="ciri-item"><h4><span class="ic">🧩</span>Teoretis</h4><p>Menyusun abstraksi logis yang masuk akal dari hasil-hasil observasi untuk menjelaskan hubungan sebab-akibat.</p></div>
+            <div class="ciri-item"><h4><span class="ic">🔗</span>Kumulatif</h4><p>Teori-teori dibangun, diperbaiki, dan disempurnakan secara terus-menerus dari teori yang sudah ada sebelumnya.</p></div>
+            <div class="ciri-item"><h4><span class="ic">⚖️</span>Non-etis</h4><p>Membahas fakta sosial apa adanya secara objektif, bukan menilai baik-buruknya suatu fenomena.</p></div>
+          </div>
+
+          <div class="scope-card card">
+            <span class="label" style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--clay);letter-spacing:1.5px;text-transform:uppercase;">Objek Kajian</span>
+            <p style="margin:6px 0 0 0;font-size:11.5px;line-height:1.5;color:#534b3c;">Sosiologi mengkaji <b style="color:var(--navy);">hubungan antarmanusia</b> dan <b style="color:var(--navy);">proses yang timbul</b> dari hubungan tersebut dalam masyarakat — mulai dari individu, kelompok, hingga struktur sosial secara keseluruhan.</p>
+          </div>
+        </div>
+
+        <div class="teori-right">
+          <div class="net-card card">
+            <span class="label">Visual · Masyarakat sebagai Jaring Interaksi</span>
+            <div id="networkSvgWrap"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROSEDUR ================= -->
+    <section class="panel" id="panel-prosedur">
+      <h2 class="panel-title">Prosedur Mengenali Fungsi Sosiologi <span class="tag">PROSEDUR</span></h2>
+      <p class="panel-sub">Empat langkah berpikir yang digunakan sosiolog ketika menghadapi fenomena sosial — ikuti urutan ini saat mengerjakan Simulasi.</p>
+
+      <div class="content-row">
+        <div class="step-track" id="stepTrack">
+          <div class="step-card" data-step="1">
+            <span class="step-no">1</span>
+            <span class="bg-ic">🔍</span>
+            <div class="head-block">
+              <div class="icon-circ">🔍</div>
+              <h4>Amati Fenomena</h4>
+              <p>Kenali peristiwa atau gejala sosial yang terjadi di masyarakat secara objektif.</p>
+            </div>
+            <div class="fill">
+              <span class="mini-label">Fokus pengamatan</span>
+              <div class="mini-bar"><span style="width:90%"></span></div>
+              <span class="mini-label">Sikap: netral & cermat</span>
+              <div class="mini-bar"><span style="width:70%;background:var(--sage);"></span></div>
+            </div>
+            <div class="ex">Contoh: kemacetan, pengangguran, konflik antarwarga.</div>
+          </div>
+          <div class="arrow-link">→</div>
+          <div class="step-card" data-step="2">
+            <span class="step-no">2</span>
+            <span class="bg-ic">📊</span>
+            <div class="head-block">
+              <div class="icon-circ">📊</div>
+              <h4>Kumpulkan Data</h4>
+              <p>Gunakan metode penelitian (survei, wawancara, observasi) untuk mengumpulkan data empiris.</p>
+            </div>
+            <div class="fill">
+              <span class="mini-label">Metode: survei / wawancara</span>
+              <div class="mini-bar"><span style="width:85%"></span></div>
+              <span class="mini-label">Sifat: empiris & terukur</span>
+              <div class="mini-bar"><span style="width:80%;background:var(--sage);"></span></div>
+            </div>
+            <div class="ex">Fungsi: Penelitian — dasar bagi kebijakan & solusi.</div>
+          </div>
+          <div class="arrow-link">→</div>
+          <div class="step-card" data-step="3">
+            <span class="step-no">3</span>
+            <span class="bg-ic">🧭</span>
+            <div class="head-block">
+              <div class="icon-circ">🧭</div>
+              <h4>Identifikasi Fungsi</h4>
+              <p>Tentukan apakah temuan ini untuk penelitian, pembangunan, pemecahan masalah, atau perencanaan.</p>
+            </div>
+            <div class="fill">
+              <span class="mini-label">4 kemungkinan fungsi</span>
+              <div class="mini-bar"><span style="width:60%"></span></div>
+              <span class="mini-label">Kunci: tujuan penggunaan data</span>
+              <div class="mini-bar"><span style="width:75%;background:var(--sage);"></span></div>
+            </div>
+            <div class="ex">Cocokkan dengan tujuan: siapa yang akan menggunakannya?</div>
+          </div>
+          <div class="arrow-link">→</div>
+          <div class="step-card" data-step="4">
+            <span class="step-no">4</span>
+            <span class="bg-ic">📝</span>
+            <div class="head-block">
+              <div class="icon-circ">📝</div>
+              <h4>Susun Rekomendasi</h4>
+              <p>Rumuskan saran/kebijakan berbasis data untuk pembangunan atau pemecahan masalah sosial.</p>
+            </div>
+            <div class="fill">
+              <span class="mini-label">Output: rekomendasi tertulis</span>
+              <div class="mini-bar"><span style="width:95%"></span></div>
+              <span class="mini-label">Pengguna: pemerintah/lembaga</span>
+              <div class="mini-bar"><span style="width:65%;background:var(--sage);"></span></div>
+            </div>
+            <div class="ex">Hasil dipakai pemerintah, lembaga, atau masyarakat.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SIMULASI ================= -->
+    <section class="panel" id="panel-simulasi">
+      <h2 class="panel-title">Simulasi Klasifikasi Fungsi Sosiologi <span class="tag">SIMULASI</span></h2>
+      <p class="panel-sub">Baca kasus, lalu klik fungsi sosiologi yang paling tepat. Suara & warna akan menandai jawabanmu.</p>
+
+      <div class="content-row">
+        <div class="sim-left">
+          <div class="scenario-box">
+            <span class="label" id="caseLabel">Kasus 1 dari 6</span>
+            <p id="caseText">Memuat kasus…</p>
+          </div>
+
+          <div class="func-grid" id="funcGrid">
+            <button class="func-btn" data-fn="penelitian"><span class="fb-title">🔬 Penelitian</span><span class="fb-sub">Mengumpulkan & menganalisis data sosial</span></button>
+            <button class="func-btn" data-fn="pembangunan"><span class="fb-title">🏗️ Pembangunan</span><span class="fb-sub">Merancang & mengevaluasi program pembangunan</span></button>
+            <button class="func-btn" data-fn="masalah"><span class="fb-title">🧩 Pemecahan Masalah</span><span class="fb-sub">Mencari solusi atas masalah sosial</span></button>
+            <button class="func-btn" data-fn="perencanaan"><span class="fb-title">🗺️ Perencanaan Sosial</span><span class="fb-sub">Menyusun langkah antisipasi ke depan</span></button>
+          </div>
+
+          <div class="feedback-bar idle" id="feedbackBar">Pilih salah satu fungsi sosiologi di atas untuk memulai.</div>
+        </div>
+
+        <div class="sim-right">
+          <div class="score-card">
+            <span class="label">SKOR KAMU</span>
+            <div class="score-row"><span class="big" id="scoreVal">0</span><span class="of">/ 6 benar</span></div>
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          </div>
+
+          <div class="legend-card">
+            <span class="label">Panduan Singkat 4 Fungsi</span>
+            <div class="legend-item"><span class="sw" style="background:var(--clay)"></span><div><b>Penelitian:</b> menyediakan data & fakta sosial sebagai dasar kajian ilmiah.</div></div>
+            <div class="legend-item"><span class="sw" style="background:var(--sage)"></span><div><b>Pembangunan:</b> menyusun & menilai dampak program pembangunan di masyarakat.</div></div>
+            <div class="legend-item"><span class="sw" style="background:var(--navy)"></span><div><b>Pemecahan masalah:</b> mendiagnosis sebab masalah sosial & menyusun solusinya.</div></div>
+            <div class="legend-item"><span class="sw" style="background:var(--gold)"></span><div><b>Perencanaan sosial:</b> memprediksi & mengantisipasi arah perubahan sosial ke depan.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= LKPD ================= -->
+    <section class="panel" id="panel-lkpd">
+      <h2 class="panel-title">Lembar Kerja Peserta Didik <span class="tag">LKPD</span></h2>
+      <p class="panel-sub">Isi identitas dan jawablah refleksi singkat berikut. Jawaban tersimpan otomatis selama sesi ini berlangsung.</p>
+
+      <div class="content-row">
+        <div class="lkpd-left">
+          <div class="identity-box">
+            <input type="text" id="namaSiswa" placeholder="Nama lengkap">
+            <input type="text" id="kelasSiswa" placeholder="Kelas / No. Absen">
+          </div>
+
+          <div class="lkpd-q">
+            <span class="qn">SOAL 01</span>
+            <p class="qtext">Jelaskan dengan bahasamu sendiri mengapa sosiologi disebut bersifat <b>non-etis</b>, bukan <b>non-etika</b>!</p>
+            <textarea placeholder="Tulis jawabanmu di sini…"></textarea>
+          </div>
+
+          <div class="lkpd-q">
+            <span class="qn">SOAL 02</span>
+            <p class="qtext">Berikan satu contoh nyata dari fungsi sosiologi sebagai <b>pemecahan masalah sosial</b> di lingkunganmu!</p>
+            <textarea placeholder="Tulis jawabanmu di sini…"></textarea>
+          </div>
+
+          <div class="lkpd-q">
+            <span class="qn">SOAL 03</span>
+            <p class="qtext">Menurutmu, fungsi sosiologi manakah yang paling relevan untuk mengatasi isu di sekolahmu saat ini? Jelaskan!</p>
+            <textarea placeholder="Tulis jawabanmu di sini…"></textarea>
+          </div>
+        </div>
+
+        <div class="lkpd-right">
+          <div class="lkpd-summary">
+            <span class="label">RINGKASAN HASIL SIMULASI</span>
+            <ul id="summaryList">
+              <li>Belum ada data — kerjakan tab Simulasi terlebih dahulu.</li>
+            </ul>
+          </div>
+          <div class="submit-row">
+            <button class="btn btn-primary" id="btnSubmitLkpd" style="flex:1;justify-content:center;">✓ Tandai Selesai</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PENGEMBANG ================= -->
+    <section class="panel" id="panel-dev">
+      <div class="dev-card">
+        <div class="ring">👩‍🏫</div>
+        <h3>Lab Maya Sosiologi — Fungsi Sosiologi sebagai Ilmu</h3>
+        <div class="role">Dikembangkan untuk pembelajaran Sosiologi Fase E (Kelas X SMA)</div>
+        <p style="font-size:12.5px;color:#534b3c;line-height:1.6;max-width:520px;margin:0 auto;">
+          Lab maya ini dirancang sebagai media interaktif untuk membantu peserta didik memahami hakikat sosiologi sebagai ilmu serta empat fungsinya: penelitian, pembangunan, pemecahan masalah sosial, dan perencanaan sosial — melalui visualisasi, simulasi klasifikasi kasus, dan lembar kerja reflektif.
+        </p>
+        <div class="dev-meta">
+          <div><b>Capaian</b>Fase E · Sosiologi</div>
+          <div><b>Materi</b>Hakikat & Fungsi Sosiologi</div>
+          <div><b>Versi</b>1.0 · 2026</div>
+          <div><b>Format</b>Full-screen · 16:9</div>
+        </div>
+        <div class="note">Dibangun dengan HTML, CSS, dan JavaScript murni — dapat dijalankan secara lokal/offline pada perangkat desktop maupun laptop kelas. Efek suara dihasilkan secara sintetis (Web Audio API) tanpa berkas eksternal.</div>
+      </div>
+    </section>
+
+  </main>
+
+  <div class="footbar">
+    <span class="hint">LAB-SOS-01 · Fungsi Sosiologi sebagai Ilmu · Fase E</span>
+    <div class="right-actions">
+      <button class="btn btn-reset" id="btnReset">⟲ Reset Lab</button>
+    </div>
+  </div>
+
+</div>
+
+<div id="toast"><span class="dotwarn"></span><span id="toastText">Pesan</span></div>
+
+<script>
+/* ============ AUDIO ENGINE (Web Audio API, sintetis) ============ */
+let audioCtx = null;
+let soundOn = true;
+
+function ensureAudio(){
+  if(!audioCtx){
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  }
+  if(audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function tone(freq, duration, type='sine', vol=0.18, delay=0){
+  if(!soundOn) return;
+  ensureAudio();
+  const t0 = audioCtx.currentTime + delay;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(0, t0);
+  gain.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+  osc.connect(gain).connect(audioCtx.destination);
+  osc.start(t0);
+  osc.stop(t0 + duration + 0.02);
+}
+
+const sfx = {
+  click: () => tone(520, 0.08, 'triangle', 0.12),
+  tab:   () => { tone(420,0.07,'sine',0.10); tone(620,0.07,'sine',0.08,0.05); },
+  correct: () => { tone(660,0.12,'triangle',0.16); tone(880,0.16,'triangle',0.16,0.10); tone(1100,0.18,'triangle',0.14,0.20); },
+  wrong: () => { tone(220,0.18,'sawtooth',0.14); tone(160,0.22,'sawtooth',0.12,0.10); },
+  reset: () => { tone(300,0.10,'sine',0.12); tone(220,0.14,'sine',0.10,0.08); },
+  done:  () => { tone(523,0.12,'triangle',0.15); tone(659,0.12,'triangle',0.15,0.10); tone(784,0.12,'triangle',0.15,0.20); tone(1046,0.2,'triangle',0.16,0.30); },
+  toast: () => tone(700,0.07,'sine',0.10),
+};
+
+document.getElementById('soundToggle').addEventListener('click', function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? '🔊' : '🔇';
+  if(soundOn){ ensureAudio(); tone(700,0.08,'sine',0.12); }
+});
+
+/* ============ TOAST ============ */
+let toastTimer = null;
+function showToast(msg){
+  const toast = document.getElementById('toast');
+  document.getElementById('toastText').textContent = msg;
+  toast.classList.add('show');
+  sfx.toast();
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> toast.classList.remove('show'), 2600);
+}
+
+/* ============ TABS ============ */
+const tabButtons = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.panel');
+tabButtons.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    sfx.tab();
+    tabButtons.forEach(b=>b.classList.remove('active'));
+    panels.forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+/* ============ NETWORK SVG (Teori signature visual) ============ */
+function buildNetworkSVG(){
+  const wrap = document.getElementById('networkSvgWrap');
+  const w = 280, h = 200;
+  const nodes = [
+    {x:140,y:30},{x:60,y:70},{x:220,y:70},{x:30,y:140},
+    {x:100,y:120},{x:180,y:120},{x:250,y:140},{x:140,y:175}
+  ];
+  const links = [[0,1],[0,2],[1,3],[1,4],[2,5],[2,6],[4,5],[4,7],[5,7],[3,4],[6,7],[0,4],[0,5]];
+  const colors = ['#D4654A','#3A7568','#1B2A4A','#E8B04B'];
+  let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%" style="max-height:100%;">`;
+  links.forEach(([a,b])=>{
+    svg += `<line class="net-link" x1="${nodes[a].x}" y1="${nodes[a].y}" x2="${nodes[b].x}" y2="${nodes[b].y}" stroke-width="1.4"/>`;
+  });
+  nodes.forEach((n,i)=>{
+    const c = colors[i % colors.length];
+    svg += `<circle class="net-node" cx="${n.x}" cy="${n.y}" r="7" fill="${c}" stroke="white" stroke-width="2"/>`;
+  });
+  svg += `</svg>`;
+  wrap.innerHTML = svg;
+}
+buildNetworkSVG();
+
+/* ============ SIMULASI ============ */
+const cases = [
+  { text:"Sebuah universitas melakukan survei terhadap 2.000 keluarga untuk memahami pola penggunaan media sosial di kalangan remaja perkotaan.", correct:"penelitian", explain:"Mengumpulkan data sosial melalui survei adalah inti dari fungsi penelitian." },
+  { text:"Pemerintah desa mengevaluasi dampak sosial dari pembangunan jalan tol terhadap mata pencaharian warga sekitar sebelum proyek dilanjutkan.", correct:"pembangunan", explain:"Mengevaluasi dampak sosial sebuah proyek pembangunan adalah fungsi pembangunan." },
+  { text:"Tingkat pengangguran di suatu kota meningkat tajam akibat penutupan beberapa pabrik. Sosiolog diminta mencari akar penyebab dan solusinya.", correct:"masalah", explain:"Mendiagnosis sebab dan mencari solusi atas masalah sosial adalah fungsi pemecahan masalah." },
+  { text:"Sebuah lembaga menyusun skenario kebutuhan tenaga kerja untuk 10 tahun mendatang berdasarkan tren pertumbuhan penduduk dan urbanisasi.", correct:"perencanaan", explain:"Memprediksi dan mengantisipasi kondisi sosial di masa depan adalah fungsi perencanaan sosial." },
+  { text:"Peneliti mengamati dan mencatat perubahan pola interaksi warga RT setelah dibangunnya gerbang otomatis di lingkungan tersebut.", correct:"penelitian", explain:"Observasi sistematis terhadap perubahan sosial termasuk fungsi penelitian." },
+  { text:"Setelah terjadi konflik antarwarga akibat sengketa lahan, tokoh masyarakat dan sosiolog menyusun forum mediasi untuk meredakan konflik.", correct:"masalah", explain:"Menyusun langkah meredakan konflik sosial adalah bagian dari fungsi pemecahan masalah." },
+];
+let caseIndex = 0;
+let score = 0;
+let answeredLog = [];
+let locked = false;
+
+function loadCase(){
+  if(caseIndex >= cases.length){
+    document.getElementById('caseLabel').textContent = 'Simulasi selesai!';
+    document.getElementById('caseText').textContent = 'Kerja bagus! Kunjungi tab LKPD untuk melihat ringkasan hasilmu dan menjawab refleksi.';
+    document.querySelectorAll('.func-btn').forEach(b=> b.classList.add('disabled'));
+    sfx.done();
+    updateSummary();
+    return;
+  }
+  const c = cases[caseIndex];
+  document.getElementById('caseLabel').textContent = `Kasus ${caseIndex+1} dari ${cases.length}`;
+  document.getElementById('caseText').textContent = c.text;
+  document.querySelectorAll('.func-btn').forEach(b=>{
+    b.classList.remove('correct','wrong','disabled');
+  });
+  document.getElementById('feedbackBar').className = 'feedback-bar idle';
+  document.getElementById('feedbackBar').textContent = 'Pilih salah satu fungsi sosiologi di atas.';
+  locked = false;
+}
+
+document.querySelectorAll('.func-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    if(locked || caseIndex >= cases.length) return;
+    locked = true;
+    sfx.click();
+    const chosen = btn.dataset.fn;
+    const c = cases[caseIndex];
+    const isCorrect = chosen === c.correct;
+    const fb = document.getElementById('feedbackBar');
+
+    document.querySelectorAll('.func-btn').forEach(b=> b.classList.add('disabled'));
+
+    if(isCorrect){
+      btn.classList.add('correct');
+      score++;
+      fb.className = 'feedback-bar ok';
+      fb.textContent = '✓ Tepat! ' + c.explain;
+      sfx.correct();
+    } else {
+      btn.classList.add('wrong');
+      document.querySelector(`.func-btn[data-fn="${c.correct}"]`).classList.add('correct');
+      fb.className = 'feedback-bar bad';
+      fb.textContent = '✗ Belum tepat. ' + c.explain;
+      sfx.wrong();
+    }
+    answeredLog.push({case:c.text, chosen, correct:c.correct, isCorrect});
+    updateScore();
+
+    setTimeout(()=>{
+      caseIndex++;
+      loadCase();
+    }, 2200);
+  });
+});
+
+function updateScore(){
+  document.getElementById('scoreVal').textContent = score;
+  document.getElementById('progressFill').style.width = (score/cases.length*100)+'%';
+}
+
+function updateSummary(){
+  const list = document.getElementById('summaryList');
+  if(answeredLog.length === 0){
+    list.innerHTML = '<li>Belum ada data — kerjakan tab Simulasi terlebih dahulu.</li>';
+    return;
+  }
+  list.innerHTML = '';
+  const li0 = document.createElement('li');
+  li0.innerHTML = `<b>Skor akhir: ${score}/${cases.length}</b> kasus terklasifikasi dengan benar.`;
+  list.appendChild(li0);
+  answeredLog.forEach((a,i)=>{
+    const li = document.createElement('li');
+    li.textContent = `Kasus ${i+1}: dipilih "${a.chosen}" — ${a.isCorrect ? 'benar' : 'seharusnya "'+a.correct+'"'}.`;
+    list.appendChild(li);
+  });
+}
+
+loadCase();
+updateScore();
+
+/* ============ LKPD SUBMIT ============ */
+document.getElementById('btnSubmitLkpd').addEventListener('click', ()=>{
+  const nama = document.getElementById('namaSiswa').value.trim();
+  if(!nama){
+    showToast('Isi nama lengkap terlebih dahulu ya.');
+    sfx.wrong();
+    return;
+  }
+  sfx.done();
+  showToast(`Terima kasih, ${nama}! LKPD ditandai selesai.`);
+});
+
+/* ============ RESET LAB ============ */
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  sfx.reset();
+  caseIndex = 0;
+  score = 0;
+  answeredLog = [];
+  locked = false;
+  loadCase();
+  updateScore();
+  updateSummary();
+  document.querySelectorAll('.lkpd-q textarea').forEach(t=> t.value = '');
+  document.getElementById('namaSiswa').value = '';
+  document.getElementById('kelasSiswa').value = '';
+  tabButtons.forEach(b=>b.classList.remove('active'));
+  panels.forEach(p=>p.classList.remove('active'));
+  document.querySelector('.tab-btn[data-tab="teori"]').classList.add('active');
+  document.getElementById('panel-teori').classList.add('active');
+  showToast('Lab telah direset ke kondisi awal.');
+});
+</script>
+
+</body>
+</html>
